@@ -11,7 +11,7 @@
 .
 ├── frontend/                 Vue 3 + Vite + TypeScript 前端
 │   ├── src/views/WorkbenchView.vue|tsx  全部模块共享工作台
-│   ├── src/data/modules.ts              18个业务模块配置
+│   ├── src/data/modules.ts              20个业务模块配置
 │   ├── src/api/              统一请求封装
 │   └── vite.config.ts        dev server 配置（open: false）
 ├── backend/                  FastAPI（Python） 后端
@@ -68,6 +68,43 @@ npm run dev
 | 学术论文 | `academic_paper` | 论文档案 | 论文标题、研究遗址、作者团队 |
 | 合作团队 | `cooperation_team` | 团队档案 | 团队名称、所属机构、参与人员 |
 | 公众传播 | `public_outreach` | 传播资料 | 资料名称、传播主题、目标受众 |
+| 代签委托 | `proxy_delegation` | 绘图代签委托 | 委托编号、团队编号、遗址编号、图类、被授权签署人、生效/到期日期、状态 |
+| 代签受理单 | `proxy_acceptance` | 绘图代签受理单 | 受理号、团队/绘图/遗址/图类、委托编号、接收人、交件版本、原件清单、归档签名人、归档回执号 |
+
+## 绘图代签与受理单
+
+合作队图纸此前缺少可追溯到归档时点的委托凭据。新增「代签委托 + 绘图代签受理单」
+两个模块，绘图归档请求与合作团队委托回查共用同一张受理单（旧、新班凭同一受理号
+回查）。核心规则：
+
+- 委托按「团队 + 遗址 + 图类」授权，只有范围完全匹配的委托可以领取该图签名；
+  邻遗址同编号图纸（如 SITE-0421 的 DRAW-0420）必须走自己的委托。
+- 新申请（从未受理）只能使用签署时点当前有效的委托；到期/撤销/未生效委托一律拒绝。
+- 受理签发时快照委托编号、接收人、接收班次、图件版本与原件清单；委托到期不抹除
+  这些历史记录。已受理案件的迟到签名可凭受理快照中「受理时有效」的原委托完成，
+  也可由同范围当前有效委托的授权人完成。
+- 一张原件对应一张受理单，最终只允许一个有效归档签名；签名后回写 `drawing_archive`
+  对应图纸为「已归档」并生成归档回执号。
+
+专用接口（请求/查询参数同时接受中英文别名）：
+
+| 方法与路径 | 作用 |
+| --- | --- |
+| `GET /api/drawing-proxy/scenario` | 演练锚点数据（TEAM-420 / DRAW-0420 / 委托 / 受理单） |
+| `POST /api/drawing-proxy/delegations` | 登记代签委托（按日期窗口推断状态） |
+| `POST /api/drawing-proxy/delegations/{委托编号}/expire` | 委托办理到期 |
+| `GET /api/drawing-proxy/delegations` | 委托台账（含 `当前有效` 计算） |
+| `GET /api/drawing-proxy/permission?受理号=` 或 `团队编号/遗址编号/图类` | 权限核验，可带 `签名人` |
+| `POST /api/drawing-proxy/archival-request` | 送图归档：核验委托并签发/幂等返回受理单 |
+| `GET /api/drawing-proxy/acceptance/{受理号}` | 受理单卷宗 + 两层签署权限 + 交接材料 |
+| `POST /api/drawing-proxy/sign` | 迟到签名/唯一归档签名（体含 `受理号`、`签名人`） |
+| `POST /api/drawing-proxy/acceptance/{受理号}/handover` | 换班交接登记 |
+| `GET /api/drawing-proxy/team/{团队编号}/lookup` | 合作团队委托回查 |
+
+两个新模块同时走通用资源接口（`/api/proxy_delegation`、`/api/proxy_acceptance`
+的列表/登记/动作），并注册了 `drawing_proxy_acceptance`、`signing_delegation`
+等命名别名指向同一服务与数据。业务基准日可用环境变量 `ARCHIVE_TODAY` 覆盖
+（默认取系统日期），便于演练换班与委托到期。
 
 ## 约定
 

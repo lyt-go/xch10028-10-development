@@ -11,6 +11,9 @@
       </div>
     </header>
 
+    <!-- 绘图代签受理单：权限回查、迟到签名、换班交接与新图归档请求 -->
+    <ProxyPanel v-if="meta.key === 'proxy_acceptance'" @changed="reload" />
+
     <div class="stat-row">
       <article v-for="item in stats" :key="item.label" class="stat-card">
         <span class="stat-label">{{ item.label }}</span>
@@ -145,6 +148,7 @@ import {
   runAction as applyAction,
 } from '@/api/backend-service'
 import type { EntryRow } from '@/data/types'
+import ProxyPanel from '@/views/ProxyPanel.vue'
 
 const props = defineProps<{ moduleKey: string }>()
 const meta = moduleMeta(props.moduleKey)

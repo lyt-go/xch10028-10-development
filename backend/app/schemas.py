@@ -29,3 +29,8 @@ class EntryPayload(BaseModel):
 class ActionPayload(BaseModel):
     action: str
     remark: str | None = None
+    # 代签/换班等动作需要的操作上下文；通用模块忽略这些字段。
+    operator: str | None = None
+    signer: str | None = None
+    shift: str | None = None
+    as_of: str | None = None

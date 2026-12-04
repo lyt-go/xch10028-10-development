@@ -20,6 +20,11 @@ from app.services.field_report import FieldReportService
 from app.services.academic_paper import AcademicPaperService
 from app.services.cooperation_team import CooperationTeamService
 from app.services.public_outreach import PublicOutreachService
+from app.services.proxy_delegation import ProxyDelegationService
+from app.services.proxy_acceptance import ProxyAcceptanceService
+
+proxy_delegation_service = ProxyDelegationService()
+proxy_acceptance_service = ProxyAcceptanceService()
 
 SERVICES: dict[str, BaseModuleService] = {
     "site_register": SiteRegisterService(),
@@ -40,6 +45,25 @@ SERVICES: dict[str, BaseModuleService] = {
     "academic_paper": AcademicPaperService(),
     "cooperation_team": CooperationTeamService(),
     "public_outreach": PublicOutreachService(),
+    # 绘图代签：委托凭据 + 共用受理单
+    "proxy_delegation": proxy_delegation_service,
+    "proxy_acceptance": proxy_acceptance_service,
+    # 兼容不同命名习惯的模块 key（共用同一服务与同一份受理单数据）
+    "signing_delegation": proxy_delegation_service,
+    "drawing_delegation": proxy_delegation_service,
+    "proxy_signing_delegation": proxy_delegation_service,
+    "delegation": proxy_delegation_service,
+    "drawing_proxy_acceptance": proxy_acceptance_service,
+    "drawing_sign_acceptance": proxy_acceptance_service,
+    "proxy_signing_acceptance": proxy_acceptance_service,
+    "signing_acceptance": proxy_acceptance_service,
+    "drawing_acceptance": proxy_acceptance_service,
+    "proxy_acceptance_form": proxy_acceptance_service,
+    "proxy_sign": proxy_acceptance_service,
+    "drawing_proxy_sign": proxy_acceptance_service,
+    "proxy_signing": proxy_acceptance_service,
+    "acceptance_form": proxy_acceptance_service,
+    "drawing_sign": proxy_acceptance_service,
 }
 
 
